@@ -2,7 +2,7 @@
 {
     'name': 'Journal Entry Verification',
     'summary':'Journal entry two step verification, Journal Entries Verification, Account Entry Verification, Entries Approval, JV Approval, Verify Accounting Entries, Accounting Maker Checker, JV Maker Checker, Accounting Maker Checker. JV Maker Checker, Payment Verification',
-    'version': '16.0.0.1',
+    'version': '20.0.1.0.0',
     'category': 'Accounting',
     'author': 'Evozard',
     'website': 'https://evozard.com/',

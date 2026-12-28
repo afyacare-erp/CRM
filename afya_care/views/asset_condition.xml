@@ -3,11 +3,11 @@
         <field name="name">afyacare.asset.condition.tree</field>
         <field name="model">afyacare.asset.condition</field>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="name"/>
                 <field name="description"/>
                 <field name="active"/>
-            </tree>
+            </list>
         </field>
     </record>
 
@@ -30,7 +30,7 @@
     <record id="action_afyacare_asset_condition" model="ir.actions.act_window">
         <field name="name">Asset Condition</field>
         <field name="res_model">afyacare.asset.condition</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="view_id" ref="view_afyacare_asset_condition_tree"/>
     </record>
 

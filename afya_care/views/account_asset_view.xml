@@ -4,14 +4,14 @@
         <field name="model">account.asset</field>
         <field name="inherit_id" ref="account_asset.view_account_asset_form"/>
         <field name="arch" type="xml">
-            <field name="prorata_date" position="after">
+            <field name="prorata_computation_type" position="after">
                 <field name="depreciation_end_date" readonly="1"
-                       attrs="{'invisible': [('prorata_computation_type', '=', 'none')]}"/>
+                       invisible="prorata_computation_type == 'none'"/>
                 <field name="afy_monthly_depreciation_value" readonly="1"/>
             </field>
             <xpath expr="//field[@name='salvage_value']" position="before">
-                <field name="afy_disposal_date" />
-                <field name="afy_disposal_value" />
+                <field name="afy_disposal_date"/>
+                <field name="afy_disposal_value"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Other Info" name="other_info">
@@ -34,11 +34,11 @@
     </record>
 
     <record id="view_account_asset_tree_inherit" model="ir.ui.view">
-        <field name="name">account.asset.tree.inherit</field>
+        <field name="name">account.asset.list.inherit</field>
         <field name="model">account.asset</field>
-        <field name="inherit_id" ref="account_asset.view_account_asset_purchase_tree"/>
+        <field name="inherit_id" ref="account_asset.view_account_asset_tree"/>
         <field name="arch" type="xml">
-            <tree>
+            <list>
                 <field name="location_id" optional="hide"/>
                 <field name="asset_tag_id" optional="hide"/>
                 <field name="asset_condition_id" optional="hide"/>
@@ -46,9 +46,7 @@
                 <field name="serial_number_id" optional="hide"/>
                 <field name="afy_salvage_value" optional="hide"/>
                 <field name="afy_remaining_active_life" optional="hide"/>
-            </tree>
+            </list>
         </field>
     </record>
-
-    
 </odoo>

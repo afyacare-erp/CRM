@@ -1,0 +1,8 @@
+id,name,model_id,group_id/id,operation,domain
+access_afyacare_location,afyacare.location,afyacare.location,base.group_user,crud,
+access_afyacare_asset_tag,afyacare.asset.tag,afyacare.asset.tag,base.group_user,crud,
+access_afyacare_asset_condition,afyacare.asset.condition,afyacare.asset.condition,base.group_user,crud,
+access_afyacare_asset_user,afyacare.asset.user,afyacare.asset.user,base.group_user,crud,
+access_afyacare_serial_number,afyacare.serial.number,afyacare.serial.number,base.group_user,crud,
+access_report_account_asset_register,report.account.asset.register,report.account.asset.register,base.group_user,crud,
+

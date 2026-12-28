@@ -1,28 +1,37 @@
-from odoo import models, fields
-from io import BytesIO
-import xlsxwriter
-from datetime import date
 import base64
 from calendar import monthrange
+from datetime import date
+from io import BytesIO
+
+import xlsxwriter
+
+from odoo import fields, models
+
 
 class AssetRegisterReport(models.TransientModel):
     _name = 'report.account.asset.register'
     _description = 'Asset Register Report'
 
     date_to = fields.Date(string='End Date', required=True)
-    company_id = fields.Many2one('res.company', string='Company', required=True, default=lambda self: self.env.company)
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        required=True,
+        default=lambda self: self.env.company,
+    )
 
     def action_generate_report(self):
         assets = self.env['account.asset'].search([
             ('company_id', '=', self.company_id.id),
-            ('acquisition_date', '<=', self.date_to)
+            ('acquisition_date', '<=', self.date_to),
         ])
 
         headers = [
-            'Reporting Date','Asset Original Cost Account', 'Depreciation Expense Account', 'Accum Depreciation Account',
-            'Label', 'Original cost', 'Already Depreciated Amount', 'Accum Depreciation as at end of last financial year',
-            'Current depreciation', 'Closing NBV', 'Status', 'Disposal value', 'Dep Start',
-            'Dep End', 'Total Months', 'Location'
+            'Reporting Date', 'Asset Original Cost Account', 'Depreciation Expense Account',
+            'Accum Depreciation Account', 'Label', 'Original cost', 'Already Depreciated Amount',
+            'Accum Depreciation as at end of last financial year', 'Current depreciation',
+            'Closing NBV', 'Status', 'Disposal value', 'Dep Start', 'Dep End',
+            'Total Months', 'Location',
         ]
 
         output = BytesIO()
@@ -35,36 +44,40 @@ class AssetRegisterReport(models.TransientModel):
 
         prev_year = self.date_to.year - 1
         prev_year_end = date(prev_year, 12, 31)
-        
+
         last_day_of_month = monthrange(self.date_to.year, self.date_to.month)[1]
         is_last_date_of_month = self.date_to.day == last_day_of_month
 
         if is_last_date_of_month:
             curr_year_end = self.date_to
         else:
-            prev_month = self.date_to.month - 1
-            if prev_month == 0:
-                prev_month = 1
+            prev_month = self.date_to.month - 1 or 1
             last_day = monthrange(self.date_to.year, prev_month)[1]
             curr_year_end = date(self.date_to.year, prev_month, last_day)
 
         for row, asset in enumerate(assets, start=1):
+            variant = asset.current_selected_variant_id
             asset_acc = asset.original_move_line_ids[:1].account_id.name if asset.original_move_line_ids else ''
             depr_lines = asset.depreciation_move_ids.filtered(lambda d: d.date)
-            depr_prev_year = sum(depr_lines.filtered(lambda d: d.date == prev_year_end).mapped('asset_depreciated_value'))
-            depr_current_year = sum(depr_lines.filtered(lambda d: d.date == curr_year_end).mapped('asset_depreciated_value'))
-            current_depr = depr_current_year - depr_prev_year
-            if current_depr < 0:
-                current_depr = 0.0
-            closing_nbv = asset.original_value - (depr_current_year + (asset.already_depreciated_amount_import or 0.0))
-            
-            total_months = asset.method_number * (12 if asset.method_period == 'year' else 1)
+            depr_prev_year = sum(
+                depr_lines.filtered(lambda d: d.date == prev_year_end).mapped('asset_depreciated_value')
+            )
+            depr_current_year = sum(
+                depr_lines.filtered(lambda d: d.date == curr_year_end).mapped('asset_depreciated_value')
+            )
+            current_depr = max(0.0, depr_current_year - depr_prev_year)
+            closing_nbv = asset.original_value - (
+                depr_current_year + (asset.already_depreciated_amount_import or 0.0)
+            )
+
+            period_months = 12 if variant and variant.method_period in ('12', 'year') else 1
+            total_months = (variant.method_number * period_months) if variant else 0
 
             values = [
-                self.date_to.strftime('%d/%m/%Y'),  # Reporting Date
+                self.date_to.strftime('%d/%m/%Y'),
                 asset_acc,
-                asset.account_depreciation_expense_id.code,
-                asset.account_depreciation_id.code,
+                variant.account_depreciation_expense_id.code if variant else '',
+                variant.account_depreciation_id.code if variant else '',
                 asset.name,
                 asset.original_value,
                 asset.already_depreciated_amount_import or 0.0,
@@ -91,7 +104,7 @@ class AssetRegisterReport(models.TransientModel):
             'datas': base64.b64encode(output.read()),
             'res_model': self._name,
             'res_id': self.id,
-            'mimetype': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            'mimetype': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         })
 
         return {

@@ -17,14 +17,15 @@
     # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '0.1',
+    'version': '20.0.1.0.0',
+    'license': 'LGPL-3',
 
     # any module necessary for this one to work correctly
-    'depends': ['base','stock','contacts','account','account_asset','account_reports'],
+    'depends': ['base', 'stock', 'contacts', 'account', 'account_asset', 'account_reports'],
 
     # always loaded
     'data': [
-        'security/ir.model.access.csv',
+        'security/ir.access.csv',
         'views/stock_picking.xml',
         'views/res_partner.xml',
         'views/account_move.xml',

@@ -1,15 +1,16 @@
 # -*- coding: utf-8 -*-
-from odoo import api, fields, models
 from datetime import date
+from markupsafe import Markup
+from odoo import api, fields, models
 
 
 class AccountPayment(models.Model):
     _inherit = 'account.payment'
 
-    @api.model
-    def create(self, field_list):
-        res = super(AccountPayment, self).create(field_list)
-        res.update({
+    @api.model_create_multi
+    def create(self, vals_list):
+        res = super(AccountPayment, self).create(vals_list)
+        res.write({
             'waiting_state': 'draft',
         })
         return res
@@ -30,17 +31,17 @@ class AccountPayment(models.Model):
                 rec.approval_hide = False
 
     def action_submit_for_approval(self):
-        if self.journal_id.verification_required == True:
-            self.write({'waiting_state': 'waiting_for_approval'})
+        for rec in self:
+            if rec.journal_id.verification_required == True:
+                rec.write({'waiting_state': 'waiting_for_approval'})
 
     def action_approval(self):
         for rec in self:
             rec.waiting_state = 'done'
             rec.write({'approved_by': rec.env.user and rec.env.user.id or False, 'approved_date': date.today()})
-            display_msg = """ """
-            display_msg += 'Approved By : ' + ' ' + str(rec.env.user.name)
-            display_msg += """ <br/> """
-            display_msg += 'Approved Date : ' + ' ' + str(date.today())
+            display_msg = Markup(
+                f"Approved By : {rec.env.user.name}<br/>Approved Date : {date.today()}"
+            )
             rec.message_post(body=display_msg)
             rec.action_post()
 
@@ -48,8 +49,6 @@ class AccountPayment(models.Model):
         super(AccountPayment, self).action_draft()
         for rec in self:
             rec.write({'waiting_state': 'draft'})
-            pass
 
     def action_cancel(self):
-        self.state = 'cancel'
         return super(AccountPayment, self).action_cancel()

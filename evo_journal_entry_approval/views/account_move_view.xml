@@ -8,28 +8,20 @@
             <xpath expr="//div[@name='journal_div']" position="after">
                 <field name="approval_hide" invisible="1"/>
             </xpath>
-            <xpath expr="//button[@name='action_post']" position="after">
+            <xpath expr="//button[@name='action_post'][1]" position="after">
                 <button name="action_submit_for_approval" string="Submit for Approval" class="oe_highlight"
-                        type="object"
-                        attrs="{'invisible': ['|', '|', '|', ('state', '!=', 'draft'), ('waiting_state', '!=', 'draft'), ('approval_hide','=',False), ('move_type', '!=','entry')]}"/>
+                        type="object" invisible="state != 'draft' or waiting_state != 'draft' or approval_hide == False or move_type != 'entry'"/>
                 <button name="action_approval" string="Approve" class="oe_highlight" type="object"
-                        groups="evo_journal_entry_approval.group_evo_journal_approval"
-                        attrs="{'invisible': ['|',('state', '!=', 'draft'),('waiting_state', '!=', 'waiting_for_approval')]}"/>
+                        groups="evo_journal_entry_approval.group_evo_journal_approval" invisible="state != 'draft' or waiting_state != 'waiting_for_approval'"/>
             </xpath>
             <xpath expr="//button[@name='button_draft']" position="attributes">
-                <attribute name="attrs">{'invisible': ['|',('waiting_state','!=','waiting_for_approval'),('state', '=',
-                    'draft')]}
-                </attribute>
+                <attribute name="invisible">not show_reset_to_draft_button or waiting_state != 'waiting_for_approval'</attribute>
             </xpath>
-            <xpath expr="//button[@name='button_cancel']" position="attributes">
-                <attribute name="attrs">{'invisible': ['|',('waiting_state','!=','waiting_for_approval'),('state', '=',
-                    'cancel')]}
-                </attribute>
+            <xpath expr="//button[@name='button_cancel'][1]" position="attributes">
+                <attribute name="invisible">waiting_state != 'waiting_for_approval' or state == 'cancel'</attribute>
             </xpath>
-            <xpath expr="//button[@name='action_post']" position="attributes">
-                <attribute name="attrs">{'invisible': ['|', '|', '|', ('state', '!=', 'draft'), ('auto_post', '=',
-                    True), ('move_type', '!=', 'entry'), ('approval_hide','=',True)]}
-                </attribute>
+            <xpath expr="//button[@name='action_post'][1]" position="attributes">
+                <attribute name="invisible">hide_post_button or move_type != 'entry' or approval_hide</attribute>
             </xpath>
 
             <xpath expr="//page[@id='other_tab_entry']/group/group/field[@name='company_id']" position="after">
@@ -50,12 +42,12 @@
             </xpath>
             <xpath expr="//sheet/div[@name='button_box']" position="after">
                 <widget name="web_ribbon" bg_color="bg-orange" title="Waiting for Approval"
-                        attrs="{'invisible': ['|', ('waiting_state', '!=', 'waiting_for_approval'),('move_type', '!=','entry')]}"/>
+                        invisible="waiting_state != 'waiting_for_approval' or move_type != 'entry'"/>
                 <widget name="web_ribbon" bg_color="bg-success" title="Posted"
-                        attrs="{'invisible': ['|', ('state', '!=', 'posted'),('move_type', '!=','entry')]}"/>
+                        invisible="state != 'posted' or move_type != 'entry'"/>
                 <widget name="web_ribbon" bg_color="bg-danger"
                         title="Cancel"
-                        attrs="{'invisible': [('state', '!=', 'cancel')]}"/>
+                        invisible="state != 'cancel'"/>
             </xpath>
         </field>
     </record>
